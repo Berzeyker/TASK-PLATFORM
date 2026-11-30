@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     collection_name: str = "it_knowledge_base"
     similarity_threshold: float = 0.70
 
+    # Token de servicio compartido con el backend. Si está vacío, el servicio queda abierto (solo desarrollo).
+    ai_service_token: str = ""
+
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
 

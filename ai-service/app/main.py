@@ -32,6 +32,21 @@ app.add_middleware(
 )
 
 
+@app.middleware("http")
+async def service_token_guard(request, call_next):
+    from fastapi.responses import JSONResponse
+    token = settings.ai_service_token
+    if token and request.url.path != "/health":
+        provided = request.headers.get("authorization", "")
+        if provided.lower().startswith("bearer "):
+            provided = provided[7:].strip()
+        else:
+            provided = request.headers.get("x-service-token", "").strip()
+        if provided != token:
+            return JSONResponse(status_code=401, content={"detail": "Invalid or missing service token"})
+    return await call_next(request)
+
+
 @app.get("/health", response_model=HealthResponse, tags=["System"])
 def health_check():
     return HealthResponse(

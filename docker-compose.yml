@@ -1,0 +1,82 @@
+# T.A.S.K. — stack completo (I-01)
+# Uso: docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: task
+      POSTGRES_PASSWORD: task
+      POSTGRES_DB: task
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U task"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ai-service:
+    build: ./ai-service
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      LLM_PROVIDER: groq
+      GROQ_MAIN_MODEL: openai/gpt-oss-120b
+      GROQ_FAST_MODEL: openai/gpt-oss-20b
+      EMBEDDING_MODEL: paraphrase-multilingual-MiniLM-L12-v2
+      SIMILARITY_THRESHOLD: "0.70"
+      CHROMA_PERSIST_DIR: /app/chroma_db
+      PORT: 8001
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
+    ports:
+      - "8001:8001"
+    volumes:
+      - chroma:/app/chroma_db
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 120s
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://task:task@db:5432/task?schema=public
+      DIRECT_URL: postgresql://task:task@db:5432/task?schema=public
+      JWT_SECRET: ${JWT_SECRET:-cambia_este_secreto_de_desarrollo}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+      PORT: 3000
+      UPLOAD_DIR: /app/uploads
+      AI_SERVICE_URL: http://ai-service:8001
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
+    ports:
+      - "3000:3000"
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      ai-service:
+        condition: service_healthy
+    command: >
+      sh -c "npx prisma migrate deploy &&
+             npx prisma db seed &&
+             node dist/src/server.js"
+
+  frontend:
+    build:
+      context: ./task-dashboard
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  chroma:
+  uploads:

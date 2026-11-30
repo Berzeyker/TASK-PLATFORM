@@ -11,6 +11,7 @@ import { notificationsRouter } from './routes/notifications';
 import { metricsRouter } from './routes/metrics';
 import { attachmentsRouter } from './routes/attachments';
 import { kbRouter } from './routes/kb';
+import { aiRouter } from './routes/ai';
 
 export const app = express();
 // Behind Nginx every request arrives from the proxy: trust exactly that many hops, so req.ip (and the login rate limit)
@@ -29,4 +30,5 @@ app.use('/api/v1/notifications', notificationsRouter);
 app.use('/api/v1/metrics', metricsRouter);
 app.use('/api/v1/attachments', attachmentsRouter);
 app.use('/api/v1/kb', kbRouter);
+app.use('/api/v1/ai', aiRouter);
 app.use(errorHandler);

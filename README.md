@@ -180,12 +180,16 @@ py -3 scripts/seed_db.py   # indexar artículos en ChromaDB
 
 ### Pendiente
 
-- **B-04** Cifrado AES-256-GCM de campos sensibles
 - **B-06** Rutas AI gateway en backend (`/ai/query`, `/ai/feedback`)
-- **B-07** Sincronización automática de artículos publicados con ChromaDB
 - **I-01** Docker Compose del stack completo + CI
 - **A-06** Evaluación con Ragas y benchmark de latencia
 - **D-02** Manual de usuario y documentación final
+
+### Implementado recientemente
+- **B-04** Cifrado AES-256-GCM de campos sensibles
+- **B-06** Rutas AI gateway en backend (/ai/query, /ai/feedback)
+- **B-07** Sincronización automática de artículos publicados con ChromaDB
+- **Seguridad IA**: el microservicio exige AI_SERVICE_TOKEN; el backend lo envía automáticamente.
 
 ## Problemas frecuentes
 

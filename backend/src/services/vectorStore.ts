@@ -27,8 +27,11 @@ export async function syncArticleIndex(articleId: number, action: 'index' | 'rem
 
   try {
     if (action === 'remove') {
+      const headers: Record<string, string> = {};
+      if (config.aiServiceToken) headers.Authorization = `Bearer ${config.aiServiceToken}`;
       const response = await fetch(`${config.aiServiceUrl}/api/v1/knowledge/${vectorId}`, {
         method: 'DELETE',
+        headers,
         signal: AbortSignal.timeout(5000),
       });
       if (!response.ok) {
@@ -37,16 +40,19 @@ export async function syncArticleIndex(articleId: number, action: 'index' | 'rem
       return;
     }
 
-    const article = await prisma.kbArticle.findUnique({ where: { id: articleId } });
+    const article = await prisma.kbArticle.findUnique({ where: { id: articleId }, include: { category: true } });
     if (!article || article.status !== 'PUBLISHED') return;
+
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (config.aiServiceToken) headers.Authorization = `Bearer ${config.aiServiceToken}`;
 
     const response = await fetch(`${config.aiServiceUrl}/api/v1/knowledge/index`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({
         article_id: vectorId,
         title: article.title,
-        category: article.categoryId ? `Category-${article.categoryId}` : 'General',
+        category: article.category?.name ?? 'General',
         content: article.content,
       }),
       signal: AbortSignal.timeout(8000),
@@ -70,9 +76,11 @@ export async function troubleshootWithAi(
   topK = 3
 ): Promise<AiTroubleshootResult> {
   try {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (config.aiServiceToken) headers.Authorization = `Bearer ${config.aiServiceToken}`;
     const response = await fetch(`${config.aiServiceUrl}/api/v1/rag/troubleshoot`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({ title, description, top_k: topK }),
       signal: AbortSignal.timeout(8000),
     });

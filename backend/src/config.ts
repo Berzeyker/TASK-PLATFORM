@@ -20,4 +20,6 @@ export const config = {
   trustProxy,
   uploadDir: path.resolve(process.env.UPLOAD_DIR ?? 'uploads'),
   maxUploadBytes: 10 * 1024 * 1024, // 10 MB (section 11.4)
+  aiServiceUrl: (process.env.AI_SERVICE_URL ?? 'http://localhost:8001').replace(/\/$/, ''),
+  aiServiceToken: (process.env.AI_SERVICE_TOKEN ?? '').trim(),
 };
