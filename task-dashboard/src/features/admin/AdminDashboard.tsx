@@ -256,7 +256,7 @@ export function AdminDashboard() {
                   }}>
                     <span className="admin-ticket-subject">
                       <span className={`status-mark status-mark-${ticket.status.toLowerCase()}`} aria-hidden="true" />
-                      <span><strong>{ticket.title}</strong><small>{ticket.id} · {ticket.category}</small></span>
+                      <span><strong>{ticket.title}</strong><small>{ticket.id} · {typeof ticket.category === 'string' ? ticket.category : ticket.category?.name ?? '—'}</small></span>
                     </span>
                     <span className="admin-requester">{ticket.requester?.fullName ?? 'Trabajador'}<small>{ticket.requester?.email ?? '—'}</small></span>
                     <span className={`status-label status-${ticket.status.toLowerCase()}`}><span />{ticketStatusLabels[ticket.status]}</span>

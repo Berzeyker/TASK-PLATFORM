@@ -237,8 +237,8 @@ export function KnowledgeBasePage() {
                     onClick={() => void handleSelect(item.id)}
                   >
                     <span className="kb-article-title">{item.title}</span>
-                    <span className={`status-label status-${item.status.toLowerCase()}`}>
-                      {ARTICLE_STATUS_LABELS[item.status as ArticleStatus]}
+                    <span className={`status-label status-${String((item as { status?: string }).status ?? '').toLowerCase()}`}>
+                      {ARTICLE_STATUS_LABELS[(item as { status?: ArticleStatus }).status as ArticleStatus]}
                     </span>
                   </button>
                 </li>
