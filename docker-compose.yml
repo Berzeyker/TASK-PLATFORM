@@ -31,8 +31,6 @@ services:
       AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
     ports:
       - "8001:8001"
-    volumes:
-      - chroma:/app/chroma_db
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')"]
       interval: 15s
@@ -78,5 +76,4 @@ services:
 
 volumes:
   pgdata:
-  chroma:
   uploads:

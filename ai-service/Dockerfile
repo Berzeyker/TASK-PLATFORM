@@ -16,6 +16,9 @@ COPY app ./app
 COPY data ./data
 COPY scripts ./scripts
 
+# Pre-indexar la base de conocimiento durante el build (evita OOM en runtime)
+RUN python scripts/seed_db.py
+
 EXPOSE 8001
 
-CMD ["sh", "-c", "python scripts/seed_db.py && uvicorn app.main:app --host 0.0.0.0 --port 8001"]
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8001}"]
