@@ -24,7 +24,7 @@ services:
       LLM_PROVIDER: groq
       GROQ_MAIN_MODEL: openai/gpt-oss-120b
       GROQ_FAST_MODEL: openai/gpt-oss-20b
-      EMBEDDING_MODEL: paraphrase-multilingual-MiniLM-L12-v2
+      EMBEDDING_MODEL: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
       SIMILARITY_THRESHOLD: "0.70"
       CHROMA_PERSIST_DIR: /app/chroma_db
       PORT: 8001
