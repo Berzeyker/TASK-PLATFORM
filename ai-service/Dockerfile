@@ -3,7 +3,7 @@ FROM python:3.11-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     HF_HOME=/app/.cache/huggingface \
-    FASTEMBED_CACHE_DIR=/app/.cache/fastembed \
+    FASTEMBED_CACHE_PATH=/app/.cache/fastembed \
     OMP_NUM_THREADS=1 \
     MKL_NUM_THREADS=1
 
