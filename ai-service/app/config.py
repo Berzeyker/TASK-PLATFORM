@@ -15,7 +15,10 @@ class Settings(BaseSettings):
     ollama_model: str = "llama3.2:3b"
 
     # Configuración RAG & ChromaDB
-    embedding_model: str = "paraphrase-multilingual-MiniLM-L12-v2"
+    embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    # Modelo de embeddings vía Hugging Face Inference API (sin torch local)
+    hf_embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    hf_api_token: str = ""
     chroma_persist_dir: str = "./chroma_db"
     collection_name: str = "it_knowledge_base"
     similarity_threshold: float = 0.70

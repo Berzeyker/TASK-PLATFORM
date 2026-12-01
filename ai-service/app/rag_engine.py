@@ -1,6 +1,6 @@
 import httpx
 import chromadb
-from sentence_transformers import SentenceTransformer
+from fastembed import TextEmbedding
 from groq import Groq
 
 from app.config import settings
@@ -21,8 +21,12 @@ collection = chroma_client.get_or_create_collection(
     metadata={"hnsw:space": "cosine"},
 )
 
-# 2. Cargar modelo ligero de embeddings en CPU (sin necesidad de GPU)
-embedder = SentenceTransformer(settings.embedding_model)
+# 2. Embeddings locales ligeros con FastEmbed (ONNX, sin torch)
+embedder = TextEmbedding(model_name=settings.embedding_model or "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
+
+
+def embed_text(text: str) -> list[float]:
+    return [float(x) for x in next(embedder.embed([text]))]
 
 # 3. Inicializar cliente de Groq
 groq_client = Groq(api_key=settings.groq_api_key) if settings.groq_api_key else None
@@ -58,7 +62,7 @@ def index_article(payload: IngestArticleRequest) -> IngestArticleResponse:
     symptom_intro = clean_content.split(":")[0].split(".")[0].strip()
     symptom_text = f"{clean_title}. {symptom_intro}"
     ids.append(f"{payload.article_id}_symptom")
-    embeddings.append(embedder.encode(symptom_text).tolist())
+    embeddings.append(embed_text(symptom_text))
     documents.append(symptom_text)
     metadatas.append(
         {
@@ -78,7 +82,7 @@ def index_article(payload: IngestArticleRequest) -> IngestArticleResponse:
         if len(clean_symptom) < 4:
             continue
         ids.append(f"{payload.article_id}_symptom_{sym_index}")
-        embeddings.append(embedder.encode(clean_symptom).tolist())
+        embeddings.append(embed_text(clean_symptom))
         documents.append(clean_symptom)
         metadatas.append(
             {
@@ -93,7 +97,7 @@ def index_article(payload: IngestArticleRequest) -> IngestArticleResponse:
     # Vectores de contenido fragmentado
     for idx, chunk in enumerate(chunks):
         enriched_text = f"{clean_title}. {chunk}"
-        vector = embedder.encode(enriched_text).tolist()
+        vector = embed_text(enriched_text)
 
         ids.append(f"{payload.article_id}_chunk_{idx}")
         embeddings.append(vector)
@@ -180,7 +184,7 @@ def troubleshoot_problem(payload: TroubleshootRequest) -> TroubleshootResponse:
     raw_query = f"{payload.title}. {payload.description}"
     clean_query = sanitize_text(raw_query)
     print(f"[BR-05 SANITIZER] Consulta enviada al motor: {clean_query}")
-    query_vector = embedder.encode(clean_query).tolist()
+    query_vector = embed_text(clean_query)
 
     n_results = min(payload.top_k, collection.count())
     results = collection.query(
