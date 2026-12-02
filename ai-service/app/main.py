@@ -1,3 +1,5 @@
+import secrets
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -22,27 +24,39 @@ app = FastAPI(
     version=settings.app_version,
 )
 
-# Permitir peticiones desde el backend Node.js y el dashboard React
+# Refuse to start an unauthenticated service: every endpoint except /health requires the shared token.
+if not settings.ai_service_token:
+    raise RuntimeError(
+        "AI_SERVICE_TOKEN is required. Set it in ai-service/.env (local dev) or in the stack .env (Docker)."
+    )
+
+# CORS is restricted: the browser never calls this service directly, only the backend does (server-to-server).
+# Empty list = no cross-origin browser access at all; set AI_CORS_ORIGINS to allow a specific origin.
+_cors_origins = [origin.strip() for origin in settings.ai_cors_origins.split(",") if origin.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=_cors_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "DELETE"],
+    allow_headers=["Authorization", "Content-Type", "X-Service-Token"],
 )
 
 
 @app.middleware("http")
 async def service_token_guard(request, call_next):
     from fastapi.responses import JSONResponse
-    token = settings.ai_service_token
-    if token and request.url.path != "/health":
+
+    # /health stays open for the container health check; OPTIONS is left to the CORS middleware
+    # because browsers never send the Authorization header on a preflight request.
+    if request.method != "OPTIONS" and request.url.path != "/health":
         provided = request.headers.get("authorization", "")
         if provided.lower().startswith("bearer "):
             provided = provided[7:].strip()
         else:
             provided = request.headers.get("x-service-token", "").strip()
-        if provided != token:
+        # Constant-time comparison so the token cannot be guessed by timing the response.
+        expected = settings.ai_service_token
+        if not secrets.compare_digest(provided.encode("utf-8"), expected.encode("utf-8")):
             return JSONResponse(status_code=401, content={"detail": "Invalid or missing service token"})
     return await call_next(request)
 

@@ -3,3 +3,11 @@ dist
 .env
 .env.test
 deploy/nginx/certs/
+
+# Python (AI service)
+__pycache__/
+*.pyc
+ai-service/chroma_db/
+
+# Local user uploads
+backend/uploads/

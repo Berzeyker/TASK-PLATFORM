@@ -23,8 +23,11 @@ class Settings(BaseSettings):
     collection_name: str = "it_knowledge_base"
     similarity_threshold: float = 0.70
 
-    # Token de servicio compartido con el backend. Si está vacío, el servicio queda abierto (solo desarrollo).
+    # Token de servicio compartido con el backend. Es obligatorio: el servicio no arranca sin él.
     ai_service_token: str = ""
+    # CORS: el navegador nunca llama a este servicio (solo el backend, servidor a servidor).
+    # Lista de orígenes separada por comas; vacío = sin acceso cross-origin desde navegador.
+    ai_cors_origins: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

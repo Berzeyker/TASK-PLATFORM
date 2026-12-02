@@ -27,7 +27,8 @@ services:
       SIMILARITY_THRESHOLD: "0.70"
       CHROMA_PERSIST_DIR: /app/chroma_db
       PORT: 8001
-      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:?AI_SERVICE_TOKEN is required (shared by backend and ai-service)}
+      AI_CORS_ORIGINS: ${AI_CORS_ORIGINS:-}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')"]
       interval: 15s
@@ -48,7 +49,7 @@ services:
       PORT: 3000
       UPLOAD_DIR: /app/uploads
       AI_SERVICE_URL: http://ai-service:8001
-      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:?AI_SERVICE_TOKEN is required (shared by backend and ai-service)}
       TRUST_PROXY: "1"                 # exactly one proxy in front: the gateway
     volumes:
       - uploads:/app/uploads
