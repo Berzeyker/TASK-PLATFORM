@@ -1,7 +1,8 @@
 :root {
   font-family: "Inter Tight", Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #fafafa;
-  background: #0a0a0a;
+  color-scheme: dark;
+  color: var(--foreground);
+  background: var(--background);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -12,6 +13,7 @@
   --muted: #1a1a1a;
   --muted-foreground: #858585;
   --accent: #ff3d00;
+  --primary: var(--accent);
   --border: #262626;
   --input: #1a1a1a;
   --card: #0f0f0f;

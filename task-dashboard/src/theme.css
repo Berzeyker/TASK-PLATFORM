@@ -1,0 +1,337 @@
+/*
+ * Light theme.
+ *
+ * The dark theme is the default and lives in index.css + the component styles.
+ * Everything here is scoped with html[data-theme='light'] (higher specificity
+ * than the plain class selectors) so the dark look stays untouched.
+ */
+
+html[data-theme='light'] {
+  color-scheme: light;
+
+  --background: #f6f8fc;
+  --foreground: #0f172a;
+  --muted: #eef2f8;
+  --muted-foreground: #5b6675;
+  --accent: #2563eb;
+  --border: #dbe2ec;
+  --input: #ffffff;
+  --card: #ffffff;
+}
+
+/* ---------- surfaces ---------- */
+
+html[data-theme='light'] .sidebar {
+  background: #ffffff;
+}
+
+html[data-theme='light'] .nav-link-active {
+  background: #e9eff9;
+}
+
+html[data-theme='light'] .ticket-row:hover,
+html[data-theme='light'] .admin-ticket-row:hover {
+  background: #f2f6fc;
+}
+
+html[data-theme='light'] .queue-row:hover td {
+  background: #f2f6fc;
+}
+
+html[data-theme='light'] .modal-backdrop {
+  background: rgb(15 23 42 / 42%);
+}
+
+html[data-theme='light'] .ticket-modal {
+  border-color: #d7dfea;
+}
+
+/* ---------- body text ---------- */
+
+html[data-theme='light'] .status-label,
+html[data-theme='light'] .detail-description p,
+html[data-theme='light'] .detail-device p,
+html[data-theme='light'] .detail-resolution p,
+html[data-theme='light'] .queue-table td,
+html[data-theme='light'] .ticket-header .detail-meta,
+html[data-theme='light'] .ticket-text,
+html[data-theme='light'] .timeline-line,
+html[data-theme='light'] .action-note,
+html[data-theme='light'] .admin-ticket-subject strong,
+html[data-theme='light'] .admin-requester,
+html[data-theme='light'] .admin-ticket-description p,
+html[data-theme='light'] .admin-table-row,
+html[data-theme='light'] .category-chips li,
+html[data-theme='light'] .hbar-label,
+html[data-theme='light'] .metrics-quick .filter-button,
+html[data-theme='light'] .assistant-text,
+html[data-theme='light'] .assistant-sources li strong {
+  color: #334155;
+}
+
+html[data-theme='light'] .ticket-form label > span,
+html[data-theme='light'] .login-field > span {
+  color: #475569;
+}
+
+html[data-theme='light'] .ticket-category,
+html[data-theme='light'] .priority-label,
+html[data-theme='light'] .admin-assignee,
+html[data-theme='light'] .admin-signout,
+html[data-theme='light'] .assistant-chip {
+  color: #556274;
+}
+
+html[data-theme='light'] .search-field input::placeholder,
+html[data-theme='light'] .search-field kbd,
+html[data-theme='light'] .filter-button > span,
+html[data-theme='light'] .ticket-list-header,
+html[data-theme='light'] .form-note,
+html[data-theme='light'] .ticket-form input::placeholder,
+html[data-theme='light'] .ticket-form textarea::placeholder,
+html[data-theme='light'] .ticket-form select:invalid,
+html[data-theme='light'] .ticket-form label > span small,
+html[data-theme='light'] .list-footnote,
+html[data-theme='light'] .login-security,
+html[data-theme='light'] .login-index,
+html[data-theme='light'] .page-heading h1 span,
+html[data-theme='light'] .admin-sidebar-note,
+html[data-theme='light'] .admin-ticket-header,
+html[data-theme='light'] .assistant-author,
+html[data-theme='light'] .assistant-meta-note,
+html[data-theme='light'] .assistant-confidence,
+html[data-theme='light'] .assistant-category,
+html[data-theme='light'] .assistant-sources-label,
+html[data-theme='light'] .assistant-suggestions-label,
+html[data-theme='light'] .assistant-sources li span,
+html[data-theme='light'] .assistant-hint,
+html[data-theme='light'] .assistant-thinking {
+  color: #64748b;
+}
+
+html[data-theme='light'] .rating-star {
+  color: #cbd5e1;
+}
+
+html[data-theme='light'] .breadcrumb span {
+  color: #94a3b8;
+}
+
+/* ---------- borders / form controls ---------- */
+
+html[data-theme='light'] .secondary-action {
+  border-color: #cbd5e1;
+}
+
+html[data-theme='light'] .search-field {
+  border-bottom-color: #cbd5e1;
+}
+
+html[data-theme='light'] .ticket-form input,
+html[data-theme='light'] .ticket-form select,
+html[data-theme='light'] .ticket-form textarea,
+html[data-theme='light'] .login-field input {
+  border-color: #cbd5e1;
+}
+
+html[data-theme='light'] .modal-close {
+  border-color: #cbd5e1;
+}
+
+html[data-theme='light'] .avatar,
+html[data-theme='light'] .admin-requester-avatar {
+  border-color: #dbe2ec;
+}
+
+html[data-theme='light'] .login-panel {
+  border-top-color: #dbe2ec;
+}
+
+html[data-theme='light'] .queue-filters select,
+html[data-theme='light'] .actions-panel select,
+html[data-theme='light'] .actions-panel textarea,
+html[data-theme='light'] .metrics-filters input,
+html[data-theme='light'] .metrics-filters select {
+  border-bottom-color: #cbd5e1;
+  color-scheme: light;
+}
+
+/* Native dropdowns must follow the light palette too. */
+html[data-theme='light'] select,
+html[data-theme='light'] input,
+html[data-theme='light'] textarea {
+  color-scheme: light;
+}
+
+/* ---------- alerts ---------- */
+
+html[data-theme='light'] .page-alert {
+  background: #eff6ff;
+  color: #1e3a8a;
+}
+
+html[data-theme='light'] .login-error,
+html[data-theme='light'] .form-error {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+html[data-theme='light'] .notifications-error {
+  color: #dc2626;
+}
+
+/* ---------- status colors ---------- */
+
+html[data-theme='light'] .status-mark-resolved,
+html[data-theme='light'] .status-resolved > span,
+html[data-theme='light'] .service-status > span,
+html[data-theme='light'] .login-security span {
+  background-color: #15803d;
+}
+
+html[data-theme='light'] .admin-success,
+html[data-theme='light'] .user-active,
+html[data-theme='light'] .char-counter.char-ok,
+html[data-theme='light'] .login-security span {
+  color: #15803d;
+}
+
+html[data-theme='light'] .status-mark-in_progress,
+html[data-theme='light'] .status-in_progress > span {
+  background: var(--accent);
+}
+
+html[data-theme='light'] .status-assigned > span {
+  background: #3b82f6;
+}
+
+html[data-theme='light'] .status-reopened > span {
+  background-color: #d97706;
+}
+
+html[data-theme='light'] .char-counter {
+  color: #b45309;
+}
+
+html[data-theme='light'] .status-closed > span {
+  background: #94a3b8;
+}
+
+html[data-theme='light'] .rating-star-active {
+  color: #f59e0b;
+  border-color: #f59e0b;
+}
+
+/* ---------- metrics ---------- */
+
+html[data-theme='light'] .day-bar[data-empty='true'] {
+  background: #e2e8f0;
+}
+
+html[data-theme='light'] .hbar-track {
+  background: #e2e8f0;
+}
+
+html[data-theme='light'] .hbar-fill {
+  background: #94a3b8;
+}
+
+/* ---------- notifications ---------- */
+
+html[data-theme='light'] .notification-item {
+  background: rgb(15 23 42 / 2%);
+}
+
+html[data-theme='light'] .notification-unread {
+  border-color: var(--accent);
+  background: rgb(37 99 235 / 6%);
+}
+
+html[data-theme='light'] .attachment-item {
+  background: rgb(15 23 42 / 2%);
+}
+
+/* ---------- AI assistant ---------- */
+
+html[data-theme='light'] .assistant-status {
+  color: #15803d;
+}
+
+html[data-theme='light'] .assistant-thread {
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+html[data-theme='light'] .assistant-bubble {
+  border-left-color: #dbe2ec;
+  background: #f8fafc;
+}
+
+html[data-theme='light'] .assistant-message-user .assistant-bubble {
+  background: #eff6ff;
+}
+
+html[data-theme='light'] .assistant-result-meta {
+  border-top-color: #e2e8f0;
+}
+
+html[data-theme='light'] .assistant-verdict {
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+html[data-theme='light'] .assistant-verdict-ok {
+  border-color: #bbf7d0;
+  color: #15803d;
+}
+
+html[data-theme='light'] .assistant-sources li {
+  background: #f1f5f9;
+}
+
+html[data-theme='light'] .assistant-escalation {
+  background: #eff6ff;
+}
+
+html[data-theme='light'] .assistant-escalation-label {
+  color: #1d4ed8;
+}
+
+html[data-theme='light'] .assistant-escalation p {
+  color: #1e3a8a;
+}
+
+html[data-theme='light'] .assistant-escalation .assistant-escalation-note {
+  color: #475569;
+}
+
+html[data-theme='light'] .assistant-error {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+html[data-theme='light'] .assistant-chip {
+  border-color: #cbd5e1;
+}
+
+html[data-theme='light'] .assistant-composer {
+  background: #f8fafc;
+}
+
+html[data-theme='light'] .assistant-composer textarea {
+  border-color: #cbd5e1;
+}
+
+html[data-theme='light'] .assistant-hint kbd {
+  border-color: #cbd5e1;
+  color: #64748b;
+}
+
+html[data-theme='light'] .assistant-min-hint {
+  color: #b45309;
+}
+
+html[data-theme='light'] .assistant-composer .primary-action:disabled {
+  border-color: #dbe2ec;
+  background: #eef2f8;
+  color: #94a3b8;
+}

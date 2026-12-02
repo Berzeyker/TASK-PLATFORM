@@ -5,6 +5,16 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>task-dashboard</title>
+    <script>
+      // Apply the saved theme before the first paint to avoid a dark/light flash.
+      try {
+        var theme = localStorage.getItem('task-theme')
+        if (theme === 'light' || theme === 'dark') {
+          document.documentElement.dataset.theme = theme
+          document.documentElement.style.colorScheme = theme
+        }
+      } catch (error) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

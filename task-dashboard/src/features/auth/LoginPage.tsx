@@ -1,4 +1,5 @@
 import type { FormEvent } from 'react'
+import { ThemeToggle } from '../../app/ThemeToggle'
 
 type LoginPageProps = {
   error: string
@@ -14,7 +15,10 @@ export function LoginPage({ error, isSubmitting, onSubmit }: LoginPageProps) {
           <span className="brand-mark" aria-hidden="true">T</span>
           <span className="brand-name">T.A.S.K.</span>
         </a>
-        <span className="login-top-note">PORTAL T.A.S.K.</span>
+        <div className="login-topbar-actions">
+          <span className="login-top-note">PORTAL T.A.S.K.</span>
+          <ThemeToggle />
+        </div>
       </div>
 
       <div className="login-layout">

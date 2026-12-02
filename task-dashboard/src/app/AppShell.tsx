@@ -3,6 +3,7 @@ import { useAuth } from '../features/auth/auth-context'
 import { NotificationsBell } from '../features/notifications/NotificationsBell'
 import { roleLabels } from '../features/auth/roles'
 import type { UserRole } from '../features/auth/types'
+import { ThemeToggle } from './ThemeToggle'
 import './shell.css'
 
 /** `also`: other URL prefixes that should keep this item highlighted (e.g. a ticket opened from the queue). */
@@ -77,6 +78,7 @@ export function AppShell() {
             {roleLabels[role].toUpperCase()} <span>/</span> {(current?.label ?? 'INICIO').toUpperCase()}
           </span>
           <div className="topbar-actions">
+            <ThemeToggle />
             <NotificationsBell token={session.accessToken} />
             <span className="service-status"><span /> Sistema operativo</span>
           </div>

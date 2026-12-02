@@ -1570,3 +1570,37 @@
 .notifications-empty { font-size: 12px; color: var(--muted-foreground); padding: 16px 0; text-align: center; }
 .notifications-error { font-size: 11px; color: #ff6b6b; }
 .topbar-actions { display: flex; align-items: center; gap: 16px; }
+
+/* Theme switch (light / dark) */
+.theme-toggle {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--foreground);
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.theme-toggle svg {
+  display: block;
+}
+
+.login-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
