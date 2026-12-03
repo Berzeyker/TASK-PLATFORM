@@ -1,6 +1,11 @@
 import { config } from '../config';
 import { prisma } from '../prisma';
 
+// Cross-service call log for operations and the live demo. Tests are silenced so their output stays readable.
+const log = (...args: unknown[]) => {
+  if (process.env.NODE_ENV !== 'test') console.log(...args);
+};
+
 export interface AiSourceCitation {
   article_id: string;
   title: string;
@@ -27,6 +32,7 @@ export async function syncArticleIndex(articleId: number, action: 'index' | 'rem
 
   try {
     if (action === 'remove') {
+      log(`[ai] remove ${vectorId} -> ${config.aiServiceUrl}/api/v1/knowledge/${vectorId}`);
       const headers: Record<string, string> = {};
       if (config.aiServiceToken) headers.Authorization = `Bearer ${config.aiServiceToken}`;
       const response = await fetch(`${config.aiServiceUrl}/api/v1/knowledge/${vectorId}`, {
@@ -34,6 +40,7 @@ export async function syncArticleIndex(articleId: number, action: 'index' | 'rem
         headers,
         signal: AbortSignal.timeout(5000),
       });
+      log(`[ai] remove ${vectorId} <- HTTP ${response.status}`);
       if (!response.ok) {
         console.warn(`[vectorStore] Falló eliminación de ${vectorId}: HTTP ${response.status}`);
       }
@@ -46,6 +53,7 @@ export async function syncArticleIndex(articleId: number, action: 'index' | 'rem
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (config.aiServiceToken) headers.Authorization = `Bearer ${config.aiServiceToken}`;
 
+    log(`[ai] index ${vectorId} -> ${config.aiServiceUrl}/api/v1/knowledge/index`);
     const response = await fetch(`${config.aiServiceUrl}/api/v1/knowledge/index`, {
       method: 'POST',
       headers,
@@ -58,6 +66,7 @@ export async function syncArticleIndex(articleId: number, action: 'index' | 'rem
       signal: AbortSignal.timeout(8000),
     });
 
+    log(`[ai] index ${vectorId} <- HTTP ${response.status}`);
     if (!response.ok) {
       console.warn(`[vectorStore] Falló indexación de ${vectorId}: HTTP ${response.status}`);
     }
@@ -78,6 +87,7 @@ export async function troubleshootWithAi(
   try {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (config.aiServiceToken) headers.Authorization = `Bearer ${config.aiServiceToken}`;
+    log(`[ai] troubleshoot -> ${config.aiServiceUrl}/api/v1/rag/troubleshoot (top_k=${topK})`);
     const response = await fetch(`${config.aiServiceUrl}/api/v1/rag/troubleshoot`, {
       method: 'POST',
       headers,
@@ -89,7 +99,9 @@ export async function troubleshootWithAi(
       throw new Error(`AI Service HTTP ${response.status}`);
     }
 
-    return (await response.json()) as AiTroubleshootResult;
+    const result = (await response.json()) as AiTroubleshootResult;
+    log(`[ai] troubleshoot <- HTTP ${response.status} resolved=${result.resolved_by_ai} confidence=${result.confidence} escalate=${result.should_escalate}`);
+    return result;
   } catch (error) {
     console.warn('[vectorStore] Fallback activado en troubleshootWithAi:', error);
     return {

@@ -22,6 +22,19 @@ if (config.trustProxy) app.set('trust proxy', config.trustProxy);
 app.use(helmet());
 app.use(cors({ origin: config.corsOrigins }));
 app.use(express.json({ limit: '1mb' }));
+
+// Operational log for the live demo: method, path, status and latency. Never bodies, headers or tokens.
+// Disabled during tests so their output stays readable.
+if (process.env.NODE_ENV !== 'test') {
+  app.use((req, res, next) => {
+    const startedAt = Date.now();
+    res.on('finish', () => {
+      console.log(`[http] ${req.method} ${req.path} -> ${res.statusCode} (${Date.now() - startedAt}ms)`);
+    });
+    next();
+  });
+}
+
 app.get('/health', (_req, res) => res.json({ ok: true }));
 
 // ---- Explicit API contracts (criterion 3) ----
