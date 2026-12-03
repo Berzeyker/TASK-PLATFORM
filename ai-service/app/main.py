@@ -2,6 +2,7 @@ import secrets
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.openapi.utils import get_openapi
 
 from app.config import settings
 from app.schemas import (
@@ -92,3 +93,42 @@ def troubleshoot_support_request(payload: TroubleshootRequest):
         return troubleshoot_problem(payload)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Error en el motor RAG: {str(exc)}")
+
+
+def _contract() -> dict:
+    """OpenAPI document that reflects the real guard: every route except /health needs the service token.
+
+    FastAPI would otherwise document the routes as open. The generated document is exported to
+    docs/openapi.json (scripts/export_openapi.py) and stays versioned in the repository.
+    """
+    if app.openapi_schema:
+        return app.openapi_schema
+
+    schema = get_openapi(
+        title=app.title,
+        version=app.version,
+        description=app.description,
+        routes=app.routes,
+    )
+    schema.setdefault("components", {})["securitySchemes"] = {
+        "ServiceToken": {
+            "type": "http",
+            "scheme": "bearer",
+            "description": (
+                "Token compartido AI_SERVICE_TOKEN. El backend lo envía como "
+                "'Authorization: Bearer <token>'; /health es la única ruta pública."
+            ),
+        }
+    }
+    for path, operations in schema.get("paths", {}).items():
+        for operation in operations.values():
+            if path != "/health":
+                operation.setdefault("security", [{"ServiceToken": []}])
+    schema["servers"] = [
+        {"url": "/", "description": "Mismo host. En Docker solo es accesible desde la red interna."}
+    ]
+    app.openapi_schema = schema
+    return schema
+
+
+app.openapi = _contract

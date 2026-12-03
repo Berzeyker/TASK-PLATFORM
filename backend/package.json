@@ -12,6 +12,7 @@
     "test:offline": "vitest run --config vitest.offline.config.ts",
     "test:watch": "vitest --config vitest.offline.config.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tests",
+    "openapi:export": "tsx scripts/export-openapi.ts",
     "db:encrypt": "tsx scripts/encrypt-existing.ts"
   },
   "prisma": {

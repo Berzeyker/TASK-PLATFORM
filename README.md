@@ -91,6 +91,37 @@ Abre `http://localhost:8888`. Si hay un túnel o proxy TLS delante, apúntalo a 
 
 La IA exige el token de servicio: una llamada sin `Authorization: Bearer $AI_SERVICE_TOKEN` devuelve `401`. El backend lo envía automáticamente y, si la IA no responde, el chat degrada a escalamiento sin bloquear la creación de tickets.
 
+## Contratos de API (OpenAPI)
+
+Cada servicio publica su contrato. Los archivos están **versionados en el repositorio** y además se sirven en ejecución:
+
+| Servicio | Contrato versionado | Se sirve en | Documentación |
+| --- | --- | --- | --- |
+| Backend (Express) | `backend/docs/openapi.json` | `/api/v1/openapi.json` | `/api/v1/docs` |
+| IA (FastAPI) | `ai-service/docs/openapi.json` | `/api/v1/ai/openapi.json` (proxy del backend) | `/api/v1/docs?spec=ai` |
+| IA, acceso directo | — | `http://ai-service:8001/openapi.json` | `http://ai-service:8001/docs` (requiere `Authorization: Bearer $AI_SERVICE_TOKEN`) |
+
+El gateway publica la documentación en `http://localhost:8888/api/v1/docs`. El backend no expone el microservicio de IA: pide su contrato con el token de servicio y lo devuelve por el gateway, así que la IA sigue sin ser accesible desde fuera.
+
+Para regenerar los contratos después de cambiar una ruta:
+
+```powershell
+cd backend
+npm run openapi:export          # actualiza backend/docs/openapi.json
+
+cd ../ai-service
+py -3 scripts/export_openapi.py # actualiza ai-service/docs/openapi.json
+```
+
+El contrato del backend se mantiene a mano en `backend/src/openapi.ts` (Express no lo genera solo); el de la IA se genera desde los modelos Pydantic y las rutas de FastAPI. Si añades una ruta, actualiza también la matriz de `backend/tests/security.rbac.test.ts`.
+
+## Errores, versionado y pruebas
+
+- **Versionado:** todas las rutas de negocio viven bajo `/api/v1`; `/health` es la única excepción. Un cambio incompatible implica `/api/v2`.
+- **Errores:** un único `errorHandler` (`backend/src/utils/http.ts`) traduce Zod → `400` con `issues`, `HttpError` → su código, Prisma `P2002`/`P2034` → `409` y cualquier fallo inesperado → `500` sin filtrar stack traces.
+- **Pruebas:** frontend 21 (Vitest + Testing Library); backend 481 sin base de datos (`npm run test:offline`) y la misma suite contra un Postgres separado (`npm test`).
+- **CI:** `.github/workflows/ci.yml` ejecuta lint, tests y build del frontend, tipos y tests del backend, `py_compile` de la IA y comprueba que los contratos OpenAPI versionados coincidan con el código.
+
 ## Puesta en marcha en desarrollo (sin Docker)
 
 ### 1. Configurar el backend
@@ -223,11 +254,14 @@ npm run dev          # desarrollo (http://localhost:3000)
 npm run build        # compilar TypeScript
 npm run migrate      # migraciones Prisma
 npm run seed         # seed de usuarios y categorías
+npm run test:offline # 481 tests sin base de datos
+npm run openapi:export
 
 # IA
 cd ai-service
 py -3 -m uvicorn app.main:app --host 127.0.0.1 --port 8001
-py -3 scripts/seed_db.py   # indexar artículos en ChromaDB
+py -3 scripts/seed_db.py          # indexar artículos en ChromaDB
+py -3 scripts/export_openapi.py   # exportar el contrato OpenAPI
 ```
 
 ## Estado del proyecto
@@ -248,6 +282,8 @@ py -3 scripts/seed_db.py   # indexar artículos en ChromaDB
 - **B-06** Rutas AI gateway en backend (`/ai/query`, `/ai/feedback`)
 - **B-07** Sincronización automática de artículos publicados con ChromaDB
 - **I-01** Docker Compose del stack completo con gateway y servicios internos
+- **Contratos OpenAPI** versionados (`backend/docs/openapi.json`, `ai-service/docs/openapi.json`) y servidos en `/api/v1/docs`
+- **CI** GitHub Actions con lint, tests, build, tipos y verificación de contratos
 - **AI RAG** 35 artículos, 432 fragmentos, sanitizador y escalamiento por baja confianza
 - **Seguridad IA** token de servicio obligatorio, comparación en tiempo constante y CORS restringido
 

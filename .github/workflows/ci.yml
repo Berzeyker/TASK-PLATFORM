@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend (lint, tests, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: task-dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: task-dashboard/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test
+      - run: npm run build
+
+  backend:
+    name: Backend (types, tests, contract)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run typecheck
+      - run: npm run test:offline
+      # The versioned contract must match src/openapi.ts, so it cannot drift silently.
+      - name: OpenAPI contract is in sync
+        run: npm run openapi:export && git diff --exit-code docs/openapi.json
+
+  ai-service:
+    name: AI service (syntax, contract)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      # Versions pinned to the ones used to generate ai-service/docs/openapi.json, so the
+      # contract check below is deterministic (FastAPI's OpenAPI output changes between versions).
+      - run: pip install fastapi==0.165.0 pydantic==2.14.3 pydantic-settings==2.16.3
+      - run: python -m py_compile app/*.py scripts/*.py
+      - name: OpenAPI contract is in sync
+        run: python scripts/export_openapi.py && git diff --exit-code docs/openapi.json

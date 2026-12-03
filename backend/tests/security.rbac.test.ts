@@ -26,6 +26,10 @@ type Route = {
 // Fine-grained rules (ownership, authorship, "not your own article") are tested separately below.
 const MATRIX: Route[] = [
   { key: 'GET /health', path: () => '/health', allowed: 'public' },
+  // Contracts are public: the repository already publishes them, and they contain no data.
+  { key: 'GET /api/v1/openapi.json', path: () => '/api/v1/openapi.json', allowed: 'public' },
+  { key: 'GET /api/v1/docs', path: () => '/api/v1/docs', allowed: 'public' },
+  { key: 'GET /api/v1/ai/openapi.json', path: () => '/api/v1/ai/openapi.json', allowed: 'public' },
   { key: 'POST /api/v1/auth/login', path: () => '/api/v1/auth/login', allowed: 'public', body: {} },
   { key: 'GET /api/v1/auth/me', path: () => '/api/v1/auth/me', allowed: 'authenticated' },
 
@@ -61,6 +65,11 @@ const MATRIX: Route[] = [
   { key: 'POST /api/v1/kb/articles', path: () => '/api/v1/kb/articles', allowed: ['AGENT', 'ADMIN'], body: {} },
   { key: 'PUT /api/v1/kb/articles/:p', path: (f) => `/api/v1/kb/articles/${f.articleId}`, allowed: ['AGENT', 'ADMIN'], body: {} },
   { key: 'PUT /api/v1/kb/articles/:p/status', path: (f) => `/api/v1/kb/articles/${f.articleId}/status`, allowed: STAFF, body: { status: 'NOT_A_STATUS' } },
+
+  // AI gateway: any signed-in user may ask; an empty body fails validation (400), which proves the
+  // authorization layer let the request through without calling the AI service.
+  { key: 'POST /api/v1/ai/query', path: () => '/api/v1/ai/query', allowed: 'authenticated', body: {} },
+  { key: 'POST /api/v1/ai/feedback', path: () => '/api/v1/ai/feedback', allowed: 'authenticated', body: {} },
 ];
 
 let a: Actors;

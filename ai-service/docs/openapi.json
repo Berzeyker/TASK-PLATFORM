@@ -1,0 +1,467 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "T.A.S.K. AI & RAG Microservice",
+    "description": "Microservicio autónomo orientado a SOA para búsqueda semántica RAG y soporte técnico asistido por IA.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Health Check",
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/knowledge/index": {
+      "post": {
+        "tags": [
+          "Knowledge Base"
+        ],
+        "summary": "Ingest Knowledge Article",
+        "operationId": "ingest_knowledge_article_api_v1_knowledge_index_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IngestArticleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestArticleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ServiceToken": []
+          }
+        ]
+      }
+    },
+    "/api/v1/knowledge/{article_id}": {
+      "delete": {
+        "tags": [
+          "Knowledge Base"
+        ],
+        "summary": "Remove Knowledge Article",
+        "operationId": "remove_knowledge_article_api_v1_knowledge__article_id__delete",
+        "parameters": [
+          {
+            "name": "article_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Article Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ServiceToken": []
+          }
+        ]
+      }
+    },
+    "/api/v1/rag/troubleshoot": {
+      "post": {
+        "tags": [
+          "RAG Assistant"
+        ],
+        "summary": "Troubleshoot Support Request",
+        "operationId": "troubleshoot_support_request_api_v1_rag_troubleshoot_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TroubleshootRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TroubleshootResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ServiceToken": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "service": {
+            "type": "string",
+            "title": "Service"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "llm_provider": {
+            "type": "string",
+            "title": "Llm Provider"
+          },
+          "indexed_chunks": {
+            "type": "integer",
+            "title": "Indexed Chunks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "service",
+          "version",
+          "llm_provider",
+          "indexed_chunks"
+        ],
+        "title": "HealthResponse"
+      },
+      "IngestArticleRequest": {
+        "properties": {
+          "article_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Article Id",
+            "description": "ID único del artículo en PostgreSQL"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "title": "Title",
+            "description": "Título del manual o guía técnica"
+          },
+          "category": {
+            "type": "string",
+            "minLength": 2,
+            "title": "Category",
+            "description": "Categoría técnica (ej. Redes, Hardware, Software)"
+          },
+          "content": {
+            "type": "string",
+            "minLength": 10,
+            "title": "Content",
+            "description": "Contenido completo en Markdown o texto plano"
+          },
+          "symptoms": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symptoms",
+            "description": "Frases con las que los empleados describen el problema (mejora el emparejamiento semántico)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "article_id",
+          "title",
+          "category",
+          "content"
+        ],
+        "title": "IngestArticleRequest"
+      },
+      "IngestArticleResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "article_id": {
+            "type": "string",
+            "title": "Article Id"
+          },
+          "chunks_indexed": {
+            "type": "integer",
+            "title": "Chunks Indexed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "article_id",
+          "chunks_indexed"
+        ],
+        "title": "IngestArticleResponse"
+      },
+      "SourceCitation": {
+        "properties": {
+          "article_id": {
+            "type": "string",
+            "title": "Article Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "similarity_score": {
+            "type": "number",
+            "title": "Similarity Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "article_id",
+          "title",
+          "category",
+          "similarity_score"
+        ],
+        "title": "SourceCitation"
+      },
+      "TroubleshootRequest": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "title": "Title",
+            "description": "Título breve del problema"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 5,
+            "title": "Description",
+            "description": "Descripción detallada de la falla"
+          },
+          "top_k": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Top K",
+            "description": "Número máximo de fragmentos a recuperar",
+            "default": 3
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "description"
+        ],
+        "title": "TroubleshootRequest"
+      },
+      "TroubleshootResponse": {
+        "properties": {
+          "resolved_by_ai": {
+            "type": "boolean",
+            "title": "Resolved By Ai"
+          },
+          "suggested_category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Category"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "suggestion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggestion"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceCitation"
+            },
+            "type": "array",
+            "title": "Sources",
+            "default": []
+          },
+          "should_escalate": {
+            "type": "boolean",
+            "title": "Should Escalate"
+          },
+          "escalation_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escalation Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "resolved_by_ai",
+          "confidence",
+          "should_escalate"
+        ],
+        "title": "TroubleshootResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "ServiceToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Token compartido AI_SERVICE_TOKEN. El backend lo envía como 'Authorization: Bearer <token>'; /health es la única ruta pública."
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Mismo host. En Docker solo es accesible desde la red interna."
+    }
+  ]
+}
