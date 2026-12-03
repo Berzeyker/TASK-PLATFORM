@@ -19,7 +19,7 @@ export interface AiTroubleshootResult {
 }
 
 /**
- * Sincroniza los artículos publicados de Prisma con ChromaDB en el microservicio FastAPI (AIR-06).
+ * Sincroniza los artículos publicados con el índice vectorial del microservicio FastAPI (AIR-06).
  * Nunca lanza excepciones no controladas para evitar bloquear la gestión de artículos si IA está offline.
  */
 export async function syncArticleIndex(articleId: number, action: 'index' | 'remove'): Promise<void> {

@@ -219,7 +219,7 @@
             "type": "string",
             "minLength": 1,
             "title": "Article Id",
-            "description": "ID único del artículo en PostgreSQL"
+            "description": "ID del artículo en el servicio de tickets (lo asigna el backend)"
           },
           "title": {
             "type": "string",
