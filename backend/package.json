@@ -13,7 +13,8 @@
     "test:watch": "vitest --config vitest.offline.config.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tests",
     "openapi:export": "tsx scripts/export-openapi.ts",
-    "db:encrypt": "tsx scripts/encrypt-existing.ts"
+    "db:encrypt": "tsx scripts/encrypt-existing.ts",
+    "db:rotate-key": "tsx scripts/rotate-key.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

@@ -343,3 +343,4 @@ artículo esté `PUBLISHED` y que se haya reindexado.
 - Los correos se guardan normalizados (sin espacios y en minúsculas) y PostgreSQL impone unicidad sobre `lower(email)`: `Ana@X.com` y `ana@x.com` son la misma cuenta. No hay registro público; solo un ADMIN crea usuarios.
 - La IA no publica su puerto y exige `AI_SERVICE_TOKEN` en todas las rutas salvo `/health`; el navegador nunca la llama directamente.
 - Solo el gateway publica un puerto (`8888`); PostgreSQL, backend, IA y frontend quedan en la red interna de Docker.
+- Rotación de claves: `npm run db:rotate-key -- --apply` (con `OLD_ENCRYPTION_KEY` y `NEW_ENCRYPTION_KEY`) re-cifra las columnas sensibles con la nueva clave; `npm run db:encrypt -- --verify` comprueba que todo se descifra con la vigente. El script es idempotente y hace una comprobación de redondeo antes de escribir.
