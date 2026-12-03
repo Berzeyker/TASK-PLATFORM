@@ -99,7 +99,10 @@ export const openapiDocument = {
           type: 'object',
           required: ['email', 'password'],
           properties: {
-            email: { type: 'string', format: 'email', maxLength: 254 },
+            email: {
+              type: 'string', format: 'email', maxLength: 254,
+              description: 'Se recorta y se pasa a minúsculas antes de buscar la cuenta.',
+            },
             password: { type: 'string', minLength: 1 },
           },
         }),
@@ -297,7 +300,10 @@ export const openapiDocument = {
           type: 'object',
           required: ['email', 'fullName', 'role', 'password'],
           properties: {
-            email: { type: 'string', format: 'email' },
+            email: {
+              type: 'string', format: 'email', maxLength: 254,
+              description: 'Se guarda recortado y en minúsculas; dos correos que solo difieren en mayúsculas son la misma cuenta.',
+            },
             fullName: { type: 'string', minLength: 2 },
             role: ref('Role'),
             password: { type: 'string', minLength: 10 },
@@ -645,7 +651,7 @@ export const openapiDocument = {
         type: 'object',
         properties: {
           id: { type: 'integer' },
-          email: { type: 'string', format: 'email' },
+          email: { type: 'string', format: 'email', maxLength: 254 },
           fullName: { type: 'string' },
           role: ref('Role'),
           isActive: { type: 'boolean' },

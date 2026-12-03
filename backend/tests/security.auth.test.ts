@@ -115,6 +115,13 @@ describe('login', () => {
     expect((await probe(bearer(res.body.accessToken))).status).toBe(200);
   });
 
+  it('normalizes the email: surrounding spaces and capitalization do not matter', async () => {
+    const user = await makeUser('EMPLOYEE');
+    const res = await login(`  ${user.email.toUpperCase()}  `, TEST_PASSWORD);
+    expect(res.status).toBe(200);
+    expect(res.body.role).toBe('EMPLOYEE');
+  });
+
   it('unknown email, wrong password and inactive account all give the SAME 401 (no user enumeration)', async () => {
     const active = await makeUser('EMPLOYEE');
     const inactive = await makeUser('EMPLOYEE', { isActive: false });

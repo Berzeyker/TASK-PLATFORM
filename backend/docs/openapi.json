@@ -104,7 +104,8 @@
                   "email": {
                     "type": "string",
                     "format": "email",
-                    "maxLength": 254
+                    "maxLength": 254,
+                    "description": "Se recorta y se pasa a minúsculas antes de buscar la cuenta."
                   },
                   "password": {
                     "type": "string",
@@ -1098,7 +1099,9 @@
                 "properties": {
                   "email": {
                     "type": "string",
-                    "format": "email"
+                    "format": "email",
+                    "maxLength": 254,
+                    "description": "Se guarda recortado y en minúsculas; dos correos que solo difieren en mayúsculas son la misma cuenta."
                   },
                   "fullName": {
                     "type": "string",
@@ -2615,7 +2618,8 @@
           },
           "email": {
             "type": "string",
-            "format": "email"
+            "format": "email",
+            "maxLength": 254
           },
           "fullName": {
             "type": "string"

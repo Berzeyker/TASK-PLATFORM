@@ -15,6 +15,17 @@ incidentes de Nivel 1 y, si no tiene una respuesta confiable, escala el caso a u
 Flujo de la IA: `Dashboard → Express (/api/v1/ai/query) → FastAPI (/api/v1/rag/troubleshoot) → ChromaDB + Groq`. Feedback: `Dashboard → Express (/api/v1/ai/feedback)`.
 El frontend nunca llama al microservicio de IA directamente.
 
+```mermaid
+flowchart LR
+  U[Usuario] -->|HTTPS :8888| G[Gateway Nginx]
+  G -->|/| F[Frontend React]
+  G -->|/api/*| B[Backend Express]
+  B -->|Prisma| DB[(PostgreSQL)]
+  B -->|HTTP + AI_SERVICE_TOKEN| AI[ai-service FastAPI]
+  AI --> C[(ChromaDB)]
+  AI -.->|opcional| LLM[Groq]
+```
+
 Con Docker, **solo el gateway publica el puerto `8888`**; `5173`, `3000` y `8001` son puertos internos de la red de Docker.
 
 ## Requisitos
@@ -326,5 +337,6 @@ artículo esté `PUBLISHED` y que se haya reindexado.
 - Las cuentas demo (`ChangeMe123!`) son solo para desarrollo. Cámbialas antes de producción.
 - El sanador (sanitizer) tacha IPs, correos y valores de contraseñas/tokens antes de que el texto llegue al modelo de IA.
 - El backend valida roles en cada endpoint (401/403). El frontend solo es una guardia de UX.
+- Los correos se guardan normalizados (sin espacios y en minúsculas) y PostgreSQL impone unicidad sobre `lower(email)`: `Ana@X.com` y `ana@x.com` son la misma cuenta. No hay registro público; solo un ADMIN crea usuarios.
 - La IA no publica su puerto y exige `AI_SERVICE_TOKEN` en todas las rutas salvo `/health`; el navegador nunca la llama directamente.
 - Solo el gateway publica un puerto (`8888`); PostgreSQL, backend, IA y frontend quedan en la red interna de Docker.

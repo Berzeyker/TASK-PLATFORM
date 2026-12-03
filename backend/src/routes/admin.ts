@@ -6,6 +6,7 @@ import { prisma } from '../prisma';
 import { authenticate, requireRole } from '../middleware/auth';
 import { asyncHandler, HttpError } from '../utils/http';
 import { audit, AuditAction } from '../utils/audit';
+import { emailSchema } from '../utils/email';
 
 const idParam = (value: string) => z.coerce.number().int().positive().parse(value);
 const atLeastOne = (o: object) => Object.keys(o).length > 0;
@@ -68,7 +69,7 @@ adminRouter.get('/users', asyncHandler(async (_req, res) => {
 
 adminRouter.post('/users', asyncHandler(async (req, res) => {
   const b = z.object({
-    email: z.string().email(), fullName: z.string().min(2), role: z.nativeEnum(Role), password: z.string().min(10),
+    email: emailSchema, fullName: z.string().min(2), role: z.nativeEnum(Role), password: z.string().min(10),
   }).parse(req.body);
   const passwordHash = await bcrypt.hash(b.password, 10);
   const u = await prisma.$transaction(async (tx) => {

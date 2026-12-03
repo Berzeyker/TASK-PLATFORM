@@ -52,6 +52,8 @@ enum AiOutcome {
 
 model User {
   id               Int       @id @default(autoincrement())
+  // Stored trimmed and lower-cased. A unique index on lower(email) is created by the migration
+  // 20261203000000_user_email_case_insensitive, because Prisma cannot express expression indexes.
   email            String    @unique
   passwordHash     String
   fullName         String

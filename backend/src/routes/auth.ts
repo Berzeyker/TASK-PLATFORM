@@ -8,6 +8,7 @@ import { config } from '../config';
 import { authenticate } from '../middleware/auth';
 import { audit, AuditAction } from '../utils/audit';
 import { asyncHandler, HttpError } from '../utils/http';
+import { emailSchema } from '../utils/email';
 
 export const authRouter = Router();
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30 });
@@ -20,11 +21,12 @@ const DUMMY_HASH = bcrypt.hashSync('timing-equalizer-not-a-real-password', 10);
 type FailReason = 'unknown_email' | 'inactive_account' | 'wrong_password' | 'locked';
 
 authRouter.post('/login', limiter, asyncHandler(async (req, res) => {
-  const { email, password } = z.object({ email: z.string().max(254).email(), password: z.string().min(1) }).parse(req.body);
+  // emailSchema trims and lower-cases before the lookup, matching how the row was stored.
+  const { email, password } = z.object({ email: emailSchema, password: z.string().min(1) }).parse(req.body);
   const bad = new HttpError(401, 'Invalid email or password. Please try again.');
   // What is logged (NFR-12): the attempted email and WHY it failed, never the password. The caller only ever sees a
   // generic message. IP addresses are deliberately not stored: behind a proxy they are the proxy's, and they are personal data.
-  const attempted = email.toLowerCase();
+  const attempted = email;
   const logFailure = (reason: FailReason, userId?: number) =>
     audit(prisma, { action: AuditAction.LOGIN_FAILED, newValue: { email: attempted, reason, ...(userId ? { userId } : {}) } });
 

@@ -139,3 +139,26 @@ describe('POST /admin/users audit', () => {
     expect(JSON.stringify(db.audit)).not.toContain('supersecret12')
   })
 })
+
+describe('POST /admin/users email normalization', () => {
+  const post = (body: object, auth = A1) => request(app).post('/api/v1/admin/users').set('Authorization', auth).send(body)
+  const base = { fullName: 'Email User', role: 'AGENT', password: 'supersecret12' }
+
+  it('stores the email trimmed and lower-cased', async () => {
+    const r = await post({ ...base, email: '  New.User@Task.Local  ' })
+    expect(r.status).toBe(201)
+    expect(r.body.email).toBe('new.user@task.local')
+    expect(db.users.at(-1).email).toBe('new.user@task.local')
+  })
+
+  it('treats emails that differ only in case as the same account (409)', async () => {
+    expect((await post({ ...base, email: 'dup@task.local' })).status).toBe(201)
+    expect((await post({ ...base, email: 'DUP@TASK.LOCAL' })).status).toBe(409)
+    expect(db.users.filter((u) => u.email.toLowerCase() === 'dup@task.local')).toHaveLength(1)
+  })
+
+  it('rejects a malformed or too-long email (400)', async () => {
+    expect((await post({ ...base, email: 'not-an-email' })).status).toBe(400)
+    expect((await post({ ...base, email: `${'a'.repeat(250)}@task.local` })).status).toBe(400)
+  })
+})
