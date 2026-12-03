@@ -336,6 +336,22 @@
             "title": "Top K",
             "description": "Número máximo de fragmentos a recuperar",
             "default": 3
+          },
+          "allowed_article_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowed Article Ids",
+            "description": "Si se envía, el motor solo considera artículos de esta lista. El backend la calcula según el rol del usuario (control de visibilidad). Una lista vacía significa que el usuario no puede ver ningún artículo y la consulta debe escalarse."
           }
         },
         "type": "object",

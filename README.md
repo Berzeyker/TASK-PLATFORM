@@ -194,11 +194,14 @@ Abre `http://localhost:5173`, inicia sesión como `employee@task.local` y entra 
 ## Cómo funciona la decisión de la IA
 
 1. La consulta se limpia (se tachan IPs, correos y valores de contraseñas/tokens).
-2. Se vectoriza y se buscan los fragmentos más parecidos en ChromaDB (similitud coseno).
-3. Si la mejor similitud es **menor al umbral** (`SIMILARITY_THRESHOLD`, por defecto
+2. El backend calcula qué artículos puede ver el usuario según su rol (un empleado solo ve
+   artículos publicados con visibilidad `EMPLOYEE`) y envía esa lista al microservicio de IA.
+3. Se vectoriza y se buscan los fragmentos más parecidos en ChromaDB (similitud coseno),
+   descartando los artículos que el rol no puede ver.
+4. Si la mejor similitud es **menor al umbral** (`SIMILARITY_THRESHOLD`, por defecto
    `0.70`), no se llama al modelo: se responde `resolved_by_ai: false` y se recomienda
    escalar (BR-04).
-4. Si supera el umbral, Groq redacta los pasos **usando solo los artículos recuperados**
+5. Si supera el umbral, Groq redacta los pasos **usando solo los artículos recuperados**
    y cita la fuente. Si el contexto no alcanza, responde `INSUFFICIENT_CONTEXT` y también
    se escala.
 

@@ -82,7 +82,8 @@ export async function syncArticleIndex(articleId: number, action: 'index' | 'rem
 export async function troubleshootWithAi(
   title: string,
   description: string,
-  topK = 3
+  topK = 3,
+  allowedArticleIds?: string[],
 ): Promise<AiTroubleshootResult> {
   try {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -91,7 +92,13 @@ export async function troubleshootWithAi(
     const response = await fetch(`${config.aiServiceUrl}/api/v1/rag/troubleshoot`, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ title, description, top_k: topK }),
+      body: JSON.stringify({
+        title,
+        description,
+        top_k: topK,
+        // The backend owns the visibility rule: it sends the article IDs this user may see.
+        ...(allowedArticleIds !== undefined ? { allowed_article_ids: allowedArticleIds } : {}),
+      }),
       signal: AbortSignal.timeout(8000),
     });
 

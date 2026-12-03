@@ -189,6 +189,10 @@ def troubleshoot_problem(payload: TroubleshootRequest) -> TroubleshootResponse:
     query_vector = embed_text(clean_query)
 
     n_results = min(payload.top_k, collection.count())
+    if payload.allowed_article_ids is not None:
+        # Consultamos una ventana más amplia y luego descartamos lo que el rol no puede ver,
+        # para que el filtro de visibilidad no reduzca la calidad de la respuesta.
+        n_results = min(max(payload.top_k * 5, payload.top_k), collection.count())
     results = collection.query(
         query_embeddings=[query_vector],
         n_results=n_results,
@@ -197,6 +201,27 @@ def troubleshoot_problem(payload: TroubleshootRequest) -> TroubleshootResponse:
     docs = results["documents"][0] if results["documents"] else []
     metas = results["metadatas"][0] if results["metadatas"] else []
     distances = results["distances"][0] if results["distances"] else []
+
+    if payload.allowed_article_ids is not None:
+        allowed = set(payload.allowed_article_ids)
+        visible = [
+            (doc, meta, distance)
+            for doc, meta, distance in zip(docs, metas, distances)
+            if str(meta.get("article_id")) in allowed
+        ]
+        if not visible:
+            return TroubleshootResponse(
+                resolved_by_ai=False,
+                confidence=0.0,
+                should_escalate=True,
+                escalation_reason=(
+                    "No hay artículos de la base de conocimiento visibles para su rol "
+                    "que coincidan con el problema."
+                ),
+            )
+        docs = [item[0] for item in visible][: payload.top_k]
+        metas = [item[1] for item in visible][: payload.top_k]
+        distances = [item[2] for item in visible][: payload.top_k]
 
     if not docs:
         return TroubleshootResponse(

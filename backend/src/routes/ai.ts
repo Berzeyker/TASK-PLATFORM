@@ -18,7 +18,20 @@ const querySchema = z.object({
 aiRouter.post('/query', asyncHandler(async (req, res) => {
   const body = querySchema.parse(req.body);
   const started = Date.now();
-  const result = await troubleshootWithAi(body.title, body.description, body.top_k ?? 3);
+
+  // Visibility is a backend rule (same as GET /kb/articles/:id): employees only see published,
+  // employee-visible articles. The AI receives just the IDs this user is allowed to read, so an
+  // AGENT-only article can never be cited in an employee's answer.
+  const visibleArticles = await prisma.kbArticle.findMany({
+    where: {
+      status: 'PUBLISHED',
+      ...(req.user!.role === 'EMPLOYEE' ? { visibilityRole: 'EMPLOYEE' as const } : {}),
+    },
+    select: { id: true },
+  });
+  const allowedArticleIds = visibleArticles.map((article) => `KB-${article.id}`);
+
+  const result = await troubleshootWithAi(body.title, body.description, body.top_k ?? 3, allowedArticleIds);
   const latencyMs = Date.now() - started;
 
   const outcome =

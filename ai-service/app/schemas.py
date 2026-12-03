@@ -31,6 +31,15 @@ class TroubleshootRequest(BaseModel):
     title: str = Field(..., min_length=3, description="Título breve del problema")
     description: str = Field(..., min_length=5, description="Descripción detallada de la falla")
     top_k: int = Field(default=3, ge=1, le=5, description="Número máximo de fragmentos a recuperar")
+    allowed_article_ids: Optional[List[str]] = Field(
+        default=None,
+        max_length=500,
+        description=(
+            "Si se envía, el motor solo considera artículos de esta lista. El backend la calcula "
+            "según el rol del usuario (control de visibilidad). Una lista vacía significa que el "
+            "usuario no puede ver ningún artículo y la consulta debe escalarse."
+        ),
+    )
 
 
 class SourceCitation(BaseModel):
