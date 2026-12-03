@@ -11,7 +11,8 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     groq_main_model: str = "openai/gpt-oss-120b"
     groq_fast_model: str = "openai/gpt-oss-20b"
-    ollama_base_url: str = "http://localhost:11434"
+    # Ollama es solo un proveedor alternativo de desarrollo: sin URL configurada no se usa.
+    ollama_base_url: str = ""
     ollama_model: str = "llama3.2:3b"
 
     # Configuración RAG & ChromaDB

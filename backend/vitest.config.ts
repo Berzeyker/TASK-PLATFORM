@@ -15,6 +15,7 @@ export default defineConfig({
       JWT_SECRET: 'test-secret-not-for-production',
       ENCRYPTION_KEY: Buffer.alloc(32, 42).toString('base64'), // fixed, test-only
       CORS_ORIGIN: 'http://localhost:5173',
+      AI_SERVICE_URL: 'http://localhost:8001',
       UPLOAD_DIR: path.join(os.tmpdir(), 'task-test-uploads'),
     },
     fileParallelism: false, // every file shares one database

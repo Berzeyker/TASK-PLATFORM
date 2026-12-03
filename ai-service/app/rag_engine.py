@@ -138,6 +138,8 @@ def _call_llm(system_prompt: str, user_prompt: str) -> str:
     Ejecuta inferencia en Groq Cloud o hace fallback a Ollama local según configuración.
     """
     if settings.llm_provider.lower() == "ollama":
+        if not settings.ollama_base_url:
+            raise RuntimeError("OLLAMA_BASE_URL es obligatoria cuando LLM_PROVIDER=ollama.")
         response = httpx.post(
             f"{settings.ollama_base_url}/api/chat",
             json={

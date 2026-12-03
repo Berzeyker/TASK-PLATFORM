@@ -11,6 +11,7 @@ import { createFakePrisma, seedFake } from './support/fakePrisma';
 
 process.env.JWT_SECRET ??= 'dev-secret';
 process.env.CORS_ORIGIN ??= 'http://localhost:5173';
+process.env.AI_SERVICE_URL ??= 'http://localhost:8001';
 const uploadDir = path.join(os.tmpdir(), 'task-fake-uploads');
 process.env.UPLOAD_DIR = uploadDir;
 fs.mkdirSync(uploadDir, { recursive: true });

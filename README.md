@@ -15,15 +15,83 @@ incidentes de Nivel 1 y, si no tiene una respuesta confiable, escala el caso a u
 Flujo de la IA: `Dashboard → Express (/api/v1/ai/query) → FastAPI (/api/v1/rag/troubleshoot) → ChromaDB + Groq`. Feedback: `Dashboard → Express (/api/v1/ai/feedback)`.
 El frontend nunca llama al microservicio de IA directamente.
 
+Con Docker, **solo el gateway publica el puerto `8888`**; `5173`, `3000` y `8001` son puertos internos de la red de Docker.
+
 ## Requisitos
 
-- Node.js 20 o superior (`node --version`).
-- Python 3.11 o superior (`py -3 --version` en Windows).
-- Una base PostgreSQL (Neon en la nube o Postgres local).
+- Docker 24 o superior con Docker Compose v2 (despliegue con contenedores).
+- Node.js 20 o superior (`node --version`) para desarrollo sin Docker.
+- Python 3.11 o superior (`py -3 --version` en Windows) para desarrollo sin Docker.
+- Una base PostgreSQL (Neon en la nube o Postgres local) o el contenedor `db` del compose.
 - Una API key gratuita de Groq: <https://console.groq.com/keys>.
   Sin ella el chat funciona, pero **siempre** responderá que debe escalar el caso.
 
-## Puesta en marcha desde cero
+## Despliegue con Docker (stack completo)
+
+El `docker-compose.yml` de la raíz levanta todo el sistema. Solo el **gateway** (Nginx) publica un puerto; el backend, la IA, PostgreSQL y el frontend quedan en la red interna.
+
+```text
+Navegador
+   │  http://localhost:8888
+   ▼
+gateway (Nginx)
+   ├── /api/ ──▶ backend (Express :3000) ──HTTP──▶ ai-service (FastAPI :8001) ──▶ ChromaDB
+   │                    │
+   │                    └──▶ PostgreSQL
+   └── / ─────▶ frontend (SPA en Nginx :80)
+```
+
+### 1. Variables de entorno
+
+```bash
+cp .env.example .env
+```
+
+Edita `.env`:
+
+| Variable | Para qué |
+|---|---|
+| `GROQ_API_KEY` | Clave de Groq para el RAG |
+| `JWT_SECRET` | Firma de los tokens de sesión |
+| `ENCRYPTION_KEY` | 32 bytes en base64 para el cifrado AES-256 de campos sensibles |
+| `AI_SERVICE_TOKEN` | **Obligatorio**: backend e IA comparten este token; la IA no arranca sin él |
+| `CORS_ORIGIN` | Orígenes permitidos; con same-origin puede quedar vacío |
+| `VITE_API_URL` | **Vacío**: el navegador llama a `/api` en el mismo origen |
+
+Opcional: para usar un PostgreSQL externo (por ejemplo Neon) en vez del contenedor `db`, define `DATABASE_URL` y `DIRECT_URL` en `.env`. Sin esas variables se usa el Postgres local del compose.
+
+Si necesitas generar secretos:
+
+```bash
+openssl rand -hex 32                                                          # AI_SERVICE_TOKEN
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"   # ENCRYPTION_KEY
+```
+
+### 2. Levantar el stack
+
+```bash
+docker compose up -d --build
+docker compose ps
+```
+
+`docker compose ps` debe mostrar **solo `gateway`** con `0.0.0.0:8888->80`. Los demás servicios muestran su puerto `EXPOSE` (por ejemplo `3000/tcp`), pero no están publicados.
+
+El gateway re-resuelve los nombres de los contenedores con el DNS interno de Docker, así que puedes recrear el backend o el frontend sin reiniciarlo.
+
+### 3. Verificar
+
+```bash
+curl -sS http://localhost:8888/health
+curl -sS -X POST http://localhost:8888/api/v1/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"employee@task.local","password":"ChangeMe123!"}'
+```
+
+Abre `http://localhost:8888`. Si hay un túnel o proxy TLS delante, apúntalo a `localhost:8888`.
+
+La IA exige el token de servicio: una llamada sin `Authorization: Bearer $AI_SERVICE_TOKEN` devuelve `401`. El backend lo envía automáticamente y, si la IA no responde, el chat degrada a escalamiento sin bloquear la creación de tickets.
+
+## Puesta en marcha en desarrollo (sin Docker)
 
 ### 1. Configurar el backend
 
@@ -146,7 +214,7 @@ cd task-dashboard
 npm run dev          # desarrollo (http://localhost:5173)
 npm run build        # build de producción
 npm run lint         # ESLint
-npm run test         # Vitest (19 tests)
+npm run test         # Vitest (21 tests)
 npm run test:watch   # Vitest en modo watch
 
 # Backend
@@ -171,33 +239,31 @@ py -3 scripts/seed_db.py   # indexar artículos en ChromaDB
 - **F-03** Cola de agentes (acciones, detalle, timeline, reglas de transición)
 - **F-04** Campana de notificaciones (polling 30s, dropdown, marcar leído)
 - **F-05** Widget de deflexión IA en el formulario de ticket
-- **F-06** Quality pass (Vitest, 19 tests, loading/empty/error states)
+- **F-06** Quality pass (Vitest, 21 tests, loading/empty/error states)
 - **F-07** Gestión de KB (lista, editor Markdown, preview, ciclo de vida)
 - **F-08** Dashboard de manager (métricas, gráficos)
 - **F-09** Panel de admin (cola, usuarios, categorías)
-- **AI RAG** 35 artículos, 432 fragmentos, sanador, seguridad
+- **B-04** Cifrado AES-256-GCM de campos sensibles
 - **B-05** Gestión de usuarios y categorías (admin)
+- **B-06** Rutas AI gateway en backend (`/ai/query`, `/ai/feedback`)
+- **B-07** Sincronización automática de artículos publicados con ChromaDB
+- **I-01** Docker Compose del stack completo con gateway y servicios internos
+- **AI RAG** 35 artículos, 432 fragmentos, sanitizador y escalamiento por baja confianza
+- **Seguridad IA** token de servicio obligatorio, comparación en tiempo constante y CORS restringido
 
 ### Pendiente
 
-- **B-06** Rutas AI gateway en backend (`/ai/query`, `/ai/feedback`)
-- **I-01** Docker Compose del stack completo + CI
 - **A-06** Evaluación con Ragas y benchmark de latencia
 - **D-02** Manual de usuario y documentación final
-
-### Implementado recientemente
-- **B-04** Cifrado AES-256-GCM de campos sensibles
-- **B-06** Rutas AI gateway en backend (/ai/query, /ai/feedback)
-- **B-07** Sincronización automática de artículos publicados con ChromaDB
-- **Seguridad IA**: el microservicio exige AI_SERVICE_TOKEN; el backend lo envía automáticamente.
 
 ## Problemas frecuentes
 
 ### El chat dice "El asistente de IA no está disponible"
 
-El microservicio de IA no está corriendo o el backend no lo encuentra. Revisa
-`http://127.0.0.1:8001/health` y que `AI_SERVICE_URL` en `backend/.env` apunte al puerto
-correcto.
+El microservicio de IA no está corriendo, el backend no lo encuentra o el token no coincide.
+En desarrollo revisa `http://127.0.0.1:8001/health` y que `AI_SERVICE_URL` en `backend/.env`
+apunte al puerto correcto. Con Docker usa `docker compose ps` y
+`docker compose logs ai-service`, y comprueba que `AI_SERVICE_TOKEN` sea el mismo para backend e IA.
 
 ### El chat responde siempre "confianza 0%" o "similitud 0.0"
 
@@ -224,3 +290,5 @@ artículo esté `PUBLISHED` y que se haya reindexado.
 - Las cuentas demo (`ChangeMe123!`) son solo para desarrollo. Cámbialas antes de producción.
 - El sanador (sanitizer) tacha IPs, correos y valores de contraseñas/tokens antes de que el texto llegue al modelo de IA.
 - El backend valida roles en cada endpoint (401/403). El frontend solo es una guardia de UX.
+- La IA no publica su puerto y exige `AI_SERVICE_TOKEN` en todas las rutas salvo `/health`; el navegador nunca la llama directamente.
+- Solo el gateway publica un puerto (`8888`); PostgreSQL, backend, IA y frontend quedan en la red interna de Docker.
