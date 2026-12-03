@@ -20,7 +20,7 @@ Con Docker, **solo el gateway publica el puerto `8888`**; `5173`, `3000` y `8001
 ## Requisitos
 
 - Docker 24 o superior con Docker Compose v2 (despliegue con contenedores).
-- Node.js 20 o superior (`node --version`) para desarrollo sin Docker.
+- Node.js 22.12 o superior (`node --version`) para desarrollo sin Docker (probado con Node 24; Vitest 5 y Vite 8 lo requieren).
 - Python 3.11 o superior (`py -3 --version` en Windows) para desarrollo sin Docker.
 - Una base PostgreSQL (Neon en la nube o Postgres local) o el contenedor `db` del compose.
 - Una API key gratuita de Groq: <https://console.groq.com/keys>.
