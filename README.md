@@ -89,6 +89,8 @@ docker compose ps
 
 El gateway re-resuelve los nombres de los contenedores con el DNS interno de Docker, así que puedes recrear el backend o el frontend sin reiniciarlo.
 
+El arranque siembra también la base de conocimiento: `backend/prisma/seed-data/kb-articles.json` crea los 35 artículos publicados en Postgres y `ai-service/data/seed_manuals.json` indexa esos mismos manuales en ChromaDB durante el build de la imagen. Ambos ficheros deben permanecer sincronizados, porque los ids (`KB-001`, `KB-002`, ...) son el nexo entre la visibilidad por rol que aplica el backend y el índice vectorial que consulta la IA. Sin los artículos en Postgres la lista de ids permitidos queda vacía y el asistente escala todas las preguntas.
+
 ### 3. Verificar
 
 ```bash
@@ -147,7 +149,7 @@ npm run seed
 npm run dev
 ```
 
-`npm run seed` crea las cuentas de demostración (contraseña `ChangeMe123!`):
+`npm run seed` crea las cuentas de demostración (contraseña `ChangeMe123!`) y los 35 artículos publicados de la base de conocimiento:
 
 | Correo               | Rol      |
 | -------------------- | -------- |

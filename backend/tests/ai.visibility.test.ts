@@ -4,6 +4,7 @@ import request from 'supertest';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { app } from '../src/app';
 import { prisma } from '../src/prisma';
+import { articleVectorId } from '../src/utils/articleId';
 import { type Actors, auth, loadActors, uniq } from './support/factory';
 
 let a: Actors;
@@ -72,9 +73,9 @@ describe('AI query visibility', () => {
     expect(res.status).toBe(200);
 
     const sent = bodies[0].allowed_article_ids as string[];
-    expect(sent).toContain(`KB-${open.id}`);
-    expect(sent).not.toContain(`KB-${internal.id}`);
-    expect(sent).not.toContain(`KB-${draft.id}`);
+    expect(sent).toContain(articleVectorId(open.id));
+    expect(sent).not.toContain(articleVectorId(internal.id));
+    expect(sent).not.toContain(articleVectorId(draft.id));
   });
 
   it('an agent receives every published article, regardless of visibility', async () => {
@@ -87,8 +88,8 @@ describe('AI query visibility', () => {
     expect(res.status).toBe(200);
 
     const sent = bodies[0].allowed_article_ids as string[];
-    expect(sent).toContain(`KB-${open.id}`);
-    expect(sent).toContain(`KB-${internal.id}`);
-    expect(sent).not.toContain(`KB-${draft.id}`);
+    expect(sent).toContain(articleVectorId(open.id));
+    expect(sent).toContain(articleVectorId(internal.id));
+    expect(sent).not.toContain(articleVectorId(draft.id));
   });
 });

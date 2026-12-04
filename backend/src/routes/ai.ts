@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { prisma } from '../prisma';
 import { authenticate } from '../middleware/auth';
 import { asyncHandler, HttpError } from '../utils/http';
+import { articleVectorId } from '../utils/articleId';
 import { troubleshootWithAi } from '../services/vectorStore';
 
 export const aiRouter = Router();
@@ -29,7 +30,7 @@ aiRouter.post('/query', asyncHandler(async (req, res) => {
     },
     select: { id: true },
   });
-  const allowedArticleIds = visibleArticles.map((article) => `KB-${article.id}`);
+  const allowedArticleIds = visibleArticles.map((article) => articleVectorId(article.id));
 
   const result = await troubleshootWithAi(body.title, body.description, body.top_k ?? 3, allowedArticleIds);
   const latencyMs = Date.now() - started;

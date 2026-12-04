@@ -1,5 +1,6 @@
 import { config } from '../config';
 import { prisma } from '../prisma';
+import { articleVectorId } from '../utils/articleId';
 
 // Cross-service call log for operations and the live demo. Tests are silenced so their output stays readable.
 const log = (...args: unknown[]) => {
@@ -28,7 +29,7 @@ export interface AiTroubleshootResult {
  * Nunca lanza excepciones no controladas para evitar bloquear la gestión de artículos si IA está offline.
  */
 export async function syncArticleIndex(articleId: number, action: 'index' | 'remove'): Promise<void> {
-  const vectorId = `KB-${articleId}`;
+  const vectorId = articleVectorId(articleId);
 
   try {
     if (action === 'remove') {
